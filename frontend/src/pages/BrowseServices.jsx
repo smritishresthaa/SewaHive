@@ -159,7 +159,10 @@ export default function BrowseServices() {
       }
 
       const res = await api.get(`/services/list?${params.toString()}`);
-      let servicesData = res.data.services || [];
+      // Missing provider records cannot be booked; keep only valid service cards.
+      let servicesData = (Array.isArray(res.data.services) ? res.data.services : []).filter(
+        (service) => service?._id && service.providerId?._id
+      );
 
       if (subcategoryParam) {
         const normalizedSub = subcategoryParam.trim().toLowerCase();
